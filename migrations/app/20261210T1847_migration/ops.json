@@ -1,0 +1,851 @@
+[
+  {
+    "id": "table.incomplete_order",
+    "label": "Create table \"incomplete_order\"",
+    "summary": "Creates table \"incomplete_order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "incomplete_order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"incomplete_order\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"incomplete_order\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"incomplete_order\"",
+        "sql": "CREATE TABLE \"public\".\"incomplete_order\" (\n  \"cartItems\" json NOT NULL,\n  \"convertedOrderId\" int4,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"crmNotes\" text,\n  \"customerEmail\" text,\n  \"customerName\" text,\n  \"customerPhone\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"sessionId\" text NOT NULL,\n  \"shippingAddress\" json,\n  \"shippingFee\" numeric(12,2) DEFAULT '0.00'::numeric(12,2) NOT NULL,\n  \"source\" text DEFAULT 'CHECKOUT' NOT NULL,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"subtotal\" numeric(12,2) DEFAULT '0.00'::numeric(12,2) NOT NULL,\n  \"totalAmount\" numeric(12,2) DEFAULT '0.00'::numeric(12,2) NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"incomplete_order\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"incomplete_order\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.landing_page",
+    "label": "Create table \"landing_page\"",
+    "summary": "Creates table \"landing_page\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "landing_page"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"landing_page\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"landing_page\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"landing_page\"",
+        "sql": "CREATE TABLE \"public\".\"landing_page\" (\n  \"badgeText\" text,\n  \"countdownTarget\" timestamptz,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"customContent\" text,\n  \"faqs\" json NOT NULL,\n  \"features\" json NOT NULL,\n  \"gallery\" json NOT NULL,\n  \"headline\" text,\n  \"id\" SERIAL NOT NULL,\n  \"isPublished\" bool DEFAULT true NOT NULL,\n  \"productId\" int4 NOT NULL,\n  \"slug\" text NOT NULL,\n  \"subHeadline\" text,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"videoUrl\" text,\n  \"viewsCount\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"landing_page\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"landing_page\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.size_chart",
+    "label": "Create table \"size_chart\"",
+    "summary": "Creates table \"size_chart\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "size_chart"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"size_chart\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"size_chart\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"size_chart\"",
+        "sql": "CREATE TABLE \"public\".\"size_chart\" (\n  \"columns\" json NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"id\" SERIAL NOT NULL,\n  \"image\" text,\n  \"name\" text NOT NULL,\n  \"rows\" json NOT NULL,\n  \"tips\" text,\n  \"unit\" text DEFAULT 'inches' NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"size_chart\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"size_chart\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.order.source",
+    "label": "Add column \"source\" to \"order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "source",
+        "table": "order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"source\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "source"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"source\"",
+        "sql": "ALTER TABLE \"public\".\"order\" ADD COLUMN \"source\" text DEFAULT 'WEBSITE' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"source\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "order",
+          "source"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.product.sizeChartId",
+    "label": "Add column \"sizeChartId\" to \"product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sizeChartId",
+        "table": "product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sizeChartId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "sizeChartId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sizeChartId\"",
+        "sql": "ALTER TABLE \"public\".\"product\" ADD COLUMN \"sizeChartId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sizeChartId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "sizeChartId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.product.specifications",
+    "label": "Add column \"specifications\" to \"product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "specifications",
+        "table": "product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"specifications\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "specifications"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"specifications\"",
+        "sql": "ALTER TABLE \"public\".\"product\" ADD COLUMN \"specifications\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"specifications\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product",
+          "specifications"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.product_variant.barcode",
+    "label": "Add column \"barcode\" to \"product_variant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "barcode",
+        "table": "product_variant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"barcode\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product_variant",
+          "barcode"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"barcode\"",
+        "sql": "ALTER TABLE \"public\".\"product_variant\" ADD COLUMN \"barcode\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"barcode\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "product_variant",
+          "barcode"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.landing_page.landing_page_slug_key",
+    "label": "Add unique constraint on \"landing_page\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "landing_page_slug_key",
+        "table": "landing_page"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"landing_page_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "landing_page_slug_key",
+          "public",
+          "\"public\".\"landing_page\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"landing_page_slug_key\"",
+        "sql": "ALTER TABLE \"public\".\"landing_page\" ADD CONSTRAINT \"landing_page_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"landing_page_slug_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "landing_page_slug_key",
+          "public",
+          "\"public\".\"landing_page\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.order.order_source_check_aff71fc3",
+    "label": "Add check constraint \"order_source_check_aff71fc3\" on \"order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "order_source_check_aff71fc3",
+        "table": "order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"order_source_check_aff71fc3\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "order_source_check_aff71fc3",
+          "public",
+          "\"public\".\"order\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"order_source_check_aff71fc3\"",
+        "sql": "ALTER TABLE \"public\".\"order\" ADD CONSTRAINT \"order_source_check_aff71fc3\" CHECK (\"source\" IN ('WEBSITE', 'LANDING_PAGE', 'PHONE_CALL', 'WHATSAPP', 'MESSENGER', 'OUTLET_POS', 'MANUAL_OTHER'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"order_source_check_aff71fc3\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "order_source_check_aff71fc3",
+          "public",
+          "\"public\".\"order\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.product_variant.product_variant_barcode_key",
+    "label": "Add unique constraint on \"product_variant\" (barcode)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "product_variant_barcode_key",
+        "table": "product_variant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"product_variant_barcode_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "product_variant_barcode_key",
+          "public",
+          "\"public\".\"product_variant\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"product_variant_barcode_key\"",
+        "sql": "ALTER TABLE \"public\".\"product_variant\" ADD CONSTRAINT \"product_variant_barcode_key\" UNIQUE (\"barcode\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"product_variant_barcode_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "product_variant_barcode_key",
+          "public",
+          "\"public\".\"product_variant\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.incomplete_order.incomplete_order_convertedOrderId_idx_ad673000",
+    "label": "Create index \"incomplete_order_convertedOrderId_idx_ad673000\" on \"incomplete_order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "incomplete_order_convertedOrderId_idx_ad673000",
+        "table": "incomplete_order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"incomplete_order_convertedOrderId_idx_ad673000\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"incomplete_order_convertedOrderId_idx_ad673000\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"incomplete_order_convertedOrderId_idx_ad673000\"",
+        "sql": "CREATE INDEX \"incomplete_order_convertedOrderId_idx_ad673000\" ON \"public\".\"incomplete_order\" (\"convertedOrderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"incomplete_order_convertedOrderId_idx_ad673000\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"incomplete_order_convertedOrderId_idx_ad673000\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.incomplete_order.incomplete_order_createdAt_idx_9575dbd7",
+    "label": "Create index \"incomplete_order_createdAt_idx_9575dbd7\" on \"incomplete_order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "incomplete_order_createdAt_idx_9575dbd7",
+        "table": "incomplete_order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"incomplete_order_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"incomplete_order_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"incomplete_order_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"incomplete_order_createdAt_idx_9575dbd7\" ON \"public\".\"incomplete_order\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"incomplete_order_createdAt_idx_9575dbd7\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"incomplete_order_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.incomplete_order.incomplete_order_customerPhone_idx_1a740fd5",
+    "label": "Create index \"incomplete_order_customerPhone_idx_1a740fd5\" on \"incomplete_order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "incomplete_order_customerPhone_idx_1a740fd5",
+        "table": "incomplete_order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"incomplete_order_customerPhone_idx_1a740fd5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"incomplete_order_customerPhone_idx_1a740fd5\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"incomplete_order_customerPhone_idx_1a740fd5\"",
+        "sql": "CREATE INDEX \"incomplete_order_customerPhone_idx_1a740fd5\" ON \"public\".\"incomplete_order\" (\"customerPhone\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"incomplete_order_customerPhone_idx_1a740fd5\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"incomplete_order_customerPhone_idx_1a740fd5\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.incomplete_order.incomplete_order_sessionId_idx_29f415d4",
+    "label": "Create index \"incomplete_order_sessionId_idx_29f415d4\" on \"incomplete_order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "incomplete_order_sessionId_idx_29f415d4",
+        "table": "incomplete_order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"incomplete_order_sessionId_idx_29f415d4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"incomplete_order_sessionId_idx_29f415d4\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"incomplete_order_sessionId_idx_29f415d4\"",
+        "sql": "CREATE INDEX \"incomplete_order_sessionId_idx_29f415d4\" ON \"public\".\"incomplete_order\" (\"sessionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"incomplete_order_sessionId_idx_29f415d4\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"incomplete_order_sessionId_idx_29f415d4\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.incomplete_order.incomplete_order_status_idx_e98638ab",
+    "label": "Create index \"incomplete_order_status_idx_e98638ab\" on \"incomplete_order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "incomplete_order_status_idx_e98638ab",
+        "table": "incomplete_order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"incomplete_order_status_idx_e98638ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"incomplete_order_status_idx_e98638ab\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"incomplete_order_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"incomplete_order_status_idx_e98638ab\" ON \"public\".\"incomplete_order\" (\"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"incomplete_order_status_idx_e98638ab\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"incomplete_order_status_idx_e98638ab\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.landing_page.landing_page_productId_idx_5858600a",
+    "label": "Create index \"landing_page_productId_idx_5858600a\" on \"landing_page\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "landing_page_productId_idx_5858600a",
+        "table": "landing_page"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"landing_page_productId_idx_5858600a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"landing_page_productId_idx_5858600a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"landing_page_productId_idx_5858600a\"",
+        "sql": "CREATE INDEX \"landing_page_productId_idx_5858600a\" ON \"public\".\"landing_page\" (\"productId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"landing_page_productId_idx_5858600a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"landing_page_productId_idx_5858600a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.order.order_source_idx_c937a07d",
+    "label": "Create index \"order_source_idx_c937a07d\" on \"order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "order_source_idx_c937a07d",
+        "table": "order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"order_source_idx_c937a07d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"order_source_idx_c937a07d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"order_source_idx_c937a07d\"",
+        "sql": "CREATE INDEX \"order_source_idx_c937a07d\" ON \"public\".\"order\" (\"source\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"order_source_idx_c937a07d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"order_source_idx_c937a07d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.product.product_sizeChartId_idx_2392ab03",
+    "label": "Create index \"product_sizeChartId_idx_2392ab03\" on \"product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "product_sizeChartId_idx_2392ab03",
+        "table": "product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"product_sizeChartId_idx_2392ab03\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"product_sizeChartId_idx_2392ab03\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"product_sizeChartId_idx_2392ab03\"",
+        "sql": "CREATE INDEX \"product_sizeChartId_idx_2392ab03\" ON \"public\".\"product\" (\"sizeChartId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"product_sizeChartId_idx_2392ab03\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"product_sizeChartId_idx_2392ab03\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.incomplete_order.incomplete_order_convertedOrderId_fkey",
+    "label": "Add foreign key \"incomplete_order_convertedOrderId_fkey\" on \"incomplete_order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "incomplete_order_convertedOrderId_fkey",
+        "table": "incomplete_order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"incomplete_order_convertedOrderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "incomplete_order_convertedOrderId_fkey",
+          "public",
+          "\"public\".\"incomplete_order\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"incomplete_order_convertedOrderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"incomplete_order\"\nADD CONSTRAINT \"incomplete_order_convertedOrderId_fkey\"\nFOREIGN KEY (\"convertedOrderId\")\nREFERENCES \"public\".\"order\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"incomplete_order_convertedOrderId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "incomplete_order_convertedOrderId_fkey",
+          "public",
+          "\"public\".\"incomplete_order\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.landing_page.landing_page_productId_fkey",
+    "label": "Add foreign key \"landing_page_productId_fkey\" on \"landing_page\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "landing_page_productId_fkey",
+        "table": "landing_page"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"landing_page_productId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "landing_page_productId_fkey",
+          "public",
+          "\"public\".\"landing_page\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"landing_page_productId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"landing_page\"\nADD CONSTRAINT \"landing_page_productId_fkey\"\nFOREIGN KEY (\"productId\")\nREFERENCES \"public\".\"product\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"landing_page_productId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "landing_page_productId_fkey",
+          "public",
+          "\"public\".\"landing_page\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.product.product_sizeChartId_fkey",
+    "label": "Add foreign key \"product_sizeChartId_fkey\" on \"product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "product_sizeChartId_fkey",
+        "table": "product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"product_sizeChartId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "product_sizeChartId_fkey",
+          "public",
+          "\"public\".\"product\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"product_sizeChartId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"product\"\nADD CONSTRAINT \"product_sizeChartId_fkey\"\nFOREIGN KEY (\"sizeChartId\")\nREFERENCES \"public\".\"size_chart\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"product_sizeChartId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "product_sizeChartId_fkey",
+          "public",
+          "\"public\".\"product\""
+        ]
+      }
+    ]
+  }
+]

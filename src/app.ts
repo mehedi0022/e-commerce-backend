@@ -38,6 +38,14 @@ app.use(
 
 app.use(cookieParser());
 
+app.get("/", (_req, res) => {
+  res.json({
+    success: true,
+    message: "E-commerce API is running",
+    data: { apiBasePath: "/api/v1" },
+  });
+});
+
 if (config.swagger.enabled) {
   app.get("/api-docs.json", (_req, res) => res.json(swaggerSpec));
   app.use(

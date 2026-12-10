@@ -80,7 +80,6 @@ enum OrderSource {
   MANUAL_OTHER = "MANUAL_OTHER"
 }
 
-
 enum OrderAddressType {
   @@type("pg/text@1")
   SHIPPING = "SHIPPING"
@@ -971,7 +970,7 @@ model Order {
   @@index([customerEmail])
   @@index([customerPhone])
   @@index([createdAt])
-    @@index([source])
+  @@index([source])
   @@map("order")
 }
 

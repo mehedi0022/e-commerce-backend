@@ -9,7 +9,8 @@ async function main() {
       name: "Cash on Delivery (COD)",
       type: "COD" as const,
       accountType: "PERSONAL" as const,
-      instructions: "পণ্য হাতে পেয়ে ডেলিভারি ম্যানের কাছে নগদ মূল্য পরিশোধ করুন। অগ্রিম কোনো টাকা দিতে হবে না।",
+      instructions:
+        "পণ্য হাতে পেয়ে ডেলিভারি ম্যানের কাছে নগদ মূল্য পরিশোধ করুন। অগ্রিম কোনো টাকা দিতে হবে না।",
       chargePercentage: 0,
       chargeFlat: 0,
       isActive: true,
@@ -81,7 +82,8 @@ async function main() {
       name: "SSLCommerz (Card / MFS / Internet Banking)",
       type: "AUTOMATED_GATEWAY" as const,
       accountType: "MERCHANT" as const,
-      instructions: "Visa, Mastercard, Amex, bKash, Nagad এবং ইন্টারনেট ব্যাংকিং এর মাধ্যমে তাৎক্ষণিক সুরক্ষিত পেমেন্ট করুন।",
+      instructions:
+        "Visa, Mastercard, Amex, bKash, Nagad এবং ইন্টারনেট ব্যাংকিং এর মাধ্যমে তাৎক্ষণিক সুরক্ষিত পেমেন্ট করুন।",
       chargePercentage: 0,
       chargeFlat: 0,
       isActive: false,
@@ -97,7 +99,8 @@ async function main() {
       name: "bKash Merchant Payment (Tokenized Gateway)",
       type: "AUTOMATED_GATEWAY" as const,
       accountType: "MERCHANT" as const,
-      instructions: "bKash পেমেন্ট গেটওয়ের মাধ্যমে সরাসরি বিকাশ অ্যাকাউন্ট বা পিন দিয়ে তাৎক্ষণিক পেমেন্ট সম্পন্ন করুন।",
+      instructions:
+        "bKash পেমেন্ট গেটওয়ের মাধ্যমে সরাসরি বিকাশ অ্যাকাউন্ট বা পিন দিয়ে তাৎক্ষণিক পেমেন্ট সম্পন্ন করুন।",
       chargePercentage: 0,
       chargeFlat: 0,
       isActive: false,
@@ -115,7 +118,8 @@ async function main() {
       name: "Stripe (International Cards / Apple Pay)",
       type: "AUTOMATED_GATEWAY" as const,
       accountType: "MERCHANT" as const,
-      instructions: "Pay securely using any International Credit/Debit Card or Apple Pay via Stripe.",
+      instructions:
+        "Pay securely using any International Credit/Debit Card or Apple Pay via Stripe.",
       chargePercentage: 0,
       chargeFlat: 0,
       isActive: false,
@@ -129,7 +133,9 @@ async function main() {
   ];
 
   for (const m of methods) {
-    const existing = await db.orm.public.PaymentMethodConfig.first({ code: m.code });
+    const existing = await db.orm.public.PaymentMethodConfig.first({
+      code: m.code,
+    });
     if (!existing) {
       await db.orm.public.PaymentMethodConfig.create(m as any);
       console.log(`Created payment method: ${m.name} (${m.code})`);

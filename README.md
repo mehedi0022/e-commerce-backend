@@ -117,6 +117,13 @@ The API runs on `http://localhost:5000` by default. Swagger UI is available at
 `http://localhost:5000/api-docs` and the raw OpenAPI document is available at
 `http://localhost:5000/api-docs.json`.
 
+## Vercel deployment
+
+Set the Vercel project's Root Directory to `e-commerce-backend` when deploying
+from the repository root. The `api/index.ts` function and `vercel.json` rewrite
+route requests to the Express application. The deployment root returns a small
+status response; API endpoints remain under `/api/v1`.
+
 Run the checks with:
 
 ```bash

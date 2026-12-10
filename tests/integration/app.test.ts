@@ -4,6 +4,17 @@ import { describe, expect, it } from "vitest";
 import app from "../../src/app.js";
 
 describe("application boot", () => {
+  it("reports the API base path at the root", async () => {
+    const response = await request(app).get("/");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      success: true,
+      message: "E-commerce API is running",
+      data: { apiBasePath: "/api/v1" },
+    });
+  });
+
   it("boots and serves the common middleware/error pipeline", async () => {
     const response = await request(app)
       .get("/api/v1/not-a-route")
