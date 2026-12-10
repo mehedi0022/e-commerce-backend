@@ -23,5 +23,6 @@ uploads/
 *.keystore
 *.credentials.json
 service-account*.json
-certs/
+certs/*
+!certs/database-ca.pem
 secrets/

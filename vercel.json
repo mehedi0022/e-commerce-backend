@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/index.ts": {
+      "includeFiles": "certs/database-ca.pem"
+    }
+  },
   "rewrites": [
     {
       "source": "/(.*)",
