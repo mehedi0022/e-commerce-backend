@@ -58,7 +58,7 @@
     "qs": "6.16.0",
     "rate-limit-redis": "^6.0.1",
     "redis": "^6.2.1",
-    "sanitize-html": "^2.18.0",
+    "sanitize-html": "2.18.2",
     "slugify": "^1.6.9",
     "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1",
@@ -86,6 +86,11 @@
     "typescript": "^6.0.3",
     "vite": "8.2.2",
     "vitest": "^5.0.0"
+  },
+  "overrides": {
+    "sanitize-html": {
+      "htmlparser2": "8.0.2"
+    }
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
